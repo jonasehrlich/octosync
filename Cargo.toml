@@ -14,7 +14,7 @@ directories = { version = "6" }
 fs2 = { version = "0.4" }
 futures = "0.3.32"
 hannibal = "0.17"
-nix = { version = "0.31", features = ["fs", "user", "signal"] }
+nix = { version = "0.32", features = ["fs", "user", "signal"] }
 octocrab = { version = "0.54.3", default-features = false, features = [
     "default-client",
     "follow-redirect",
