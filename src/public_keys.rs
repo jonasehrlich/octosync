@@ -165,4 +165,61 @@ mod tests {
         assert!(keys.is_empty());
         assert_eq!(keys.to_string(), "");
     }
+
+    /// Every public key algorithm GitHub accepts, plus legacy DSA
+    #[test]
+    fn parses_all_key_algorithms() {
+        use ssh_key::{Algorithm, EcdsaCurve};
+
+        let cases = [
+            (
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7ophB1yWTZ8ydQa6h9N+mH+SU/yO2PIU+fg79aW9bd t",
+                Algorithm::Ed25519,
+            ),
+            (
+                "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC+dmdB3GG18bd5wsHHaUlVfH2PmKUvgvkWH/F608afEVLKOA/QRXfSVBEiqe1lQ0p6yKItFO1AtQ3nMV+J+M+IHJTabZst6pWjhM8SEqME9wl4Kn4U04GkSHlk1Md+TtaDl9/p6beWJ6QnvkTK8a2xF2viPCQWTrBqtMY9W5sJyBRZGlClg3xOaEc9R7yJ+KQ+e9J0IwSbDBEzjiiGUXEkVhKQnci6Supjf6a0FEj48DzZNXtXobQW5BnmiF++ztLZQzlOH8Ekz6k5DxP3cM+wdtLpMyuqVr5Ws7RELuBhfOK6sA1Z8rEEsPy5nSKbMQBLtwcGkF+Bxv/U7Izqxmk/Nvhl4YuVT7Hm5a+SP4DKBPt9gLsAUrRrftiX9I1ItPixInlEF4p6eavpGJMBMlij4jXdui8abhI9Um5/R7Tz7yT8E1eKq/3sX9Hd94rrgd+349HQLW9PtpU4B1Sxu+RED38EpYB5QPZkO0gqshHXUG8IVc1yp2lOVZaBdjJu/M8= t",
+                Algorithm::Rsa { hash: None },
+            ),
+            (
+                "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBNbAa4iYX8oUhlHevn0Kf7WszGQbLrQONdS/5kdCW586LAPiL7uogJFmtMlKt8U4Pd75Un/wIwlCUUFmTlvuWsQ= t",
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP256,
+                },
+            ),
+            (
+                "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBLKvep57N+KvZaTEYorKqhvE8HyiPm61IYgN/ZnLPS5UcJ8BFOLdB4aOE8R7BCiUtdhUhUb7c8ObWEriibAi7NHyI9SwFQfsDL9X5ItEQOiwhSiO179xP1V3VhQIrPNK6A== t",
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP384,
+                },
+            ),
+            (
+                "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAE3yG+37BqYDpeAliZ97K6h181JFGjhIFPBev8KjOc8D2bU0fA0Lxe40pHPN392bLm8q5Js18dzVxg/ZaeHI/Ya9gDkmWw6zTqnQSv1FWDYY00nYNXMiJ9IeP5xlrPJprP5ryTC4CRlNcykk0efERMrSICOzR5u/WXkW8XlRy0IWQq57Q== t",
+                Algorithm::Ecdsa {
+                    curve: EcdsaCurve::NistP521,
+                },
+            ),
+            (
+                "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIK7ophB1yWTZ8ydQa6h9N+mH+SU/yO2PIU+fg79aW9bdAAAABHNzaDo= t",
+                Algorithm::SkEd25519,
+            ),
+            (
+                "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBNbAa4iYX8oUhlHevn0Kf7WszGQbLrQONdS/5kdCW586LAPiL7uogJFmtMlKt8U4Pd75Un/wIwlCUUFmTlvuWsQAAAAEc3NoOg== t",
+                Algorithm::SkEcdsaSha2NistP256,
+            ),
+            (
+                "ssh-dss AAAAB3NzaC1kc3MAAACBAPD1z1ULK9say+TAn5uQmsFgb/Qmarl/iY0KzZrt+jzI6M5DLHm0i3Zz4RooSlZ2n72Vdj8aDPmboDiFVoOYL4sMwVJBn1oJO2K6fgR6rvLsasm+7Z1S1h2ZpMM92YE9LSRiXx3ekI4hdrksco/Q3cAyKFc66fIO0fkvPOoW9X0HAAAAHQDpCCCDf0Adykxmy6efDUZmr0JIzuwvvRc1NTv7AAAAgBzCGOFgvSgEICGTsIxLVUFcBir6xpoZKOeeEUwvhE58iBDg5UdMU5k6/lXxYViv4B+q9xzUNgmpM6/JBhcMxCMgyHD58QWWQoFU5i4pi6AKEdXJtVHhfxgVxG2QTxfefLuVOqzRQugcVE+Hul0LKhwzVhihArG4zuiwhTi7gLw4AAAAgQCHtFIltxdvr3cRCdipXwPgLXo8NLAREmUKrKACbtXwP/lwYzQChgJqUyyQf29FZCWxK100ryTeFGCGpZJyZYYq78+vWHuFcYNTeZka9oW7xj53y2Oh1/i4h7YwdGptodIATxO1GEGDprT1jdtwF0GJJHN+6K7fwtVy3QJ9MNC6TA== t",
+                Algorithm::Dsa,
+            ),
+        ];
+
+        let input = cases
+            .iter()
+            .map(|(line, _)| *line)
+            .collect::<Vec<_>>()
+            .join("\n");
+        let keys: PublicKeys = input.parse().expect("Failed to parse keys");
+        let algorithms: Vec<_> = keys.keys.iter().map(|k| k.algorithm()).collect();
+        assert_eq!(algorithms, cases.map(|(_, alg)| alg));
+        assert_eq!(keys.to_string(), input);
+    }
 }
