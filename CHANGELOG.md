@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0
+
+- ECDSA SSH keys (`ecdsa-sha2-nistp256/384/521` and `sk-ecdsa-sha2-nistp256@openssh.com`) are now
+  added to `authorized_keys`. Previously they were skipped.
+  ([#33](https://github.com/jonasehrlich/octosync/pull/33))
+- Updated dependencies to fix security advisories, including certificate verification in
+  `rustls-webpki`. ([#34](https://github.com/jonasehrlich/octosync/pull/34))
+
 ## v0.4.0
 
 - Account lifecycle now separates member departure from permanent account deletion.
